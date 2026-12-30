@@ -1,6 +1,7 @@
 import { View,Text,TextInput,TouchableOpacity,Image,StyleSheet,} from "react-native";
 import React, { useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { View, ScrollView, Text, TextInput, TouchableOpacity, Image, StyleSheet } from "react-native";
 import {widthPercentageToDP as wp,heightPercentageToDP as hp,} from "react-native-responsive-screen";
 
 export default function RecipesFormScreen({ route, navigation }) {
@@ -10,13 +11,44 @@ export default function RecipesFormScreen({ route, navigation }) {
   const [description, setDescription] = useState(
     recipeToEdit ? recipeToEdit.description : ""
   );
-
+const [ingredients, setIngredients] = useState(
+  recipeToEdit ? recipeToEdit.ingredients : ""
+);
+const [instructions, setInstructions] = useState(
+  recipeToEdit ? recipeToEdit.instructions : ""
+);
   const saverecipe = async () => {
- 
+   try {
+    const newrecipe = {
+      idFood: recipeToEdit ? recipeToEdit.idFood : "custom-" + Date.now(),
+      title,
+      image,
+      description,
+      ingredients,
+      instructions,
+    };
+
+    const saved = await AsyncStorage.getItem("customrecipes");
+    const recipes = saved ? JSON.parse(saved) : [];
+
+    if (recipeToEdit) {
+      recipes[recipeIndex] = newrecipe;
+    } else {
+      recipes.push(newrecipe);
+    }
+
+    await AsyncStorage.setItem("customrecipes", JSON.stringify(recipes));
+    navigation.goBack();
+  } catch (error) {
+    console.log("Error saving recipe:", error);
+  }
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
+      <TouchableOpacity onPress={() => navigation.goBack()}>
+  <Text>Back</Text>
+</TouchableOpacity>
       <TextInput
         placeholder="Title"
         value={title}
@@ -42,10 +74,25 @@ export default function RecipesFormScreen({ route, navigation }) {
         numberOfLines={4}
         style={[styles.input, { height: hp(20), textAlignVertical: "top" }]}
       />
+
+      <TextInput
+  placeholder="Ingredients"
+  value={ingredients}
+  onChangeText={setIngredients}
+  multiline={true}
+  style={[styles.input, { height: hp(12), textAlignVertical: "top" }]}
+/>
+<TextInput
+  placeholder="Instructions"
+  value={instructions}
+  onChangeText={setInstructions}
+  multiline={true}
+  style={[styles.input, { height: hp(12), textAlignVertical: "top" }]}
+/>
       <TouchableOpacity onPress={saverecipe} style={styles.saveButton}>
         <Text style={styles.saveButtonText}>Save recipe</Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 }
 

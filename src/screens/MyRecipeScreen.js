@@ -22,24 +22,49 @@ import {
   
     useEffect(() => {
       const fetchrecipes = async () => {
-        
-        };
-  
-      fetchrecipes();
-    }, []);
+          const saved = await AsyncStorage.getItem("customrecipes");
+
+    if (saved) {
+      setrecipes(JSON.parse(saved));
+    }
+
+    setLoading(false);
+  };
+
+  return navigation.addListener("focus", fetchrecipes);
+    }, [navigation]);
   
     const handleAddrecipe = () => {
-
+navigation.navigate("RecipesFormScreen")
     };
   
     const handlerecipeClick = (recipe) => {
-
+      navigation.navigate("RecipeDetail")
     };
     const deleterecipe = async (index) => {
-    
+    try {
+    const updatedrecipes = [...recipes];
+
+    updatedrecipes.splice(index, 1);
+
+    await AsyncStorage.setItem(
+      "customrecipes",
+      JSON.stringify(updatedrecipes)
+    );
+
+    setrecipes(updatedrecipes);
+
+  } catch (error) {
+    console.log("Error deleting recipe:", error);
+  }
+  
     };
   
     const editrecipe = (recipe, index) => {
+      navigation.navigate("RecipesFormScreen");{
+         recipeToEdit: recipe,
+    recipeIndex: index
+      }
 
     };
   
